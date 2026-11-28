@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitrine Viva IA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <p class="eyebrow">Aula prática de marketing digital</p>
+      <h1>Vitrine Viva IA</h1>
+      <p>Crie uma campanha didática para o fictício <strong>Café Ipê</strong>.</p>
+    </header>
+
+    <section class="grid" aria-label="Gerador de campanha">
+      <form id="campaign-form" class="card">
+        <h2>Dados da campanha</h2>
+
+        <label for="audience">Público</label>
+        <input id="audience" name="audience" value="Moradores e trabalhadores do bairro" required>
+
+        <label for="objective">Objetivo</label>
+        <input id="objective" name="objective" value="Divulgar fatias de bolo de fubá" required>
+
+        <label for="tone">Tom da mensagem</label>
+        <select id="tone" name="tone">
+          <option value="acolhedor e simples">Acolhedor e simples</option>
+          <option value="animado e convidativo">Animado e convidativo</option>
+          <option value="objetivo e comercial">Objetivo e comercial</option>
+        </select>
+
+        <div class="offer">
+          <strong>Oferta fictícia</strong>
+          <span>Bolo de fubá — fatia por R$ 12</span>
+          <small>Válido até domingo, enquanto houver disponibilidade.</small>
+        </div>
+
+        <button id="generate-button" type="submit">Gerar campanha</button>
+        <p id="status" class="status" role="status"></p>
+      </form>
+
+      <section class="card">
+        <h2>Textos gerados</h2>
+        <div class="text-field">
+          <label for="headline">Título</label>
+          <textarea id="headline" rows="2" readonly></textarea>
+        </div>
+        <div class="text-field">
+          <label for="caption">Legenda</label>
+          <textarea id="caption" rows="5" readonly></textarea>
+        </div>
+        <button id="copy-button" type="button" class="secondary" disabled>Copiar textos</button>
+      </section>
+    </section>
+
+    <section class="grid">
+      <section class="card">
+        <h2>Imagem da campanha</h2>
+        <div class="image-preview">
+          <img id="campaign-image" alt="Prévia da imagem da campanha" hidden>
+          <p id="image-placeholder">A imagem gerada aparecerá aqui.</p>
+        </div>
+        <button id="download-button" type="button" class="secondary" disabled>Baixar imagem</button>
+      </section>
+
+      <section class="card">
+        <h2>Prévia da landing page</h2>
+        <article class="landing-preview">
+          <p class="mini-brand">Café Ipê</p>
+          <h3 id="landing-headline">Uma fatia de aconchego no seu dia</h3>
+          <p id="landing-caption">Experimente o bolo de fubá em fatias por R$ 12.</p>
+          <div class="landing-offer">
+            <strong>R$ 12</strong>
+            <span>por fatia</span>
+          </div>
+          <small>Oferta fictícia, válida até domingo enquanto houver disponibilidade.</small>
+          <button type="button" class="cta">Ver detalhes da oferta fictícia</button>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+Desktop.ini

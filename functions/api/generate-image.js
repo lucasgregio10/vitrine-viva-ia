@@ -1,55 +1,68 @@
 // Endpoint didático: a imagem é gerada pelo Workers AI, sem publicar nada.
 export async function onRequestPost(context) {
-  const { env } = context;
+  let body;
 
   try {
-    const body = await context.request.json();
-    const headline = String(body.headline || "Bolo de fubá por R$ 12").slice(0, 300);
+    body = await context.request.json();
+  } catch (_error) {
+    return jsonResponse({ error: "Envie um JSON válido." }, 400);
+  }
 
-    if (!env.IMAGE_MODEL) {
-      return jsonResponse({
-        error: "IMAGE_MODEL não configurada. Consulte a documentação oficial atual do Workers AI e informe o ID confirmado do modelo em IMAGE_MODEL.",
-      }, 503);
-    }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse({ error: "Envie um objeto JSON válido." }, 400);
+  }
 
-    const prompt = [
-      "Fotografia publicitária elegante de fatias de bolo de fubá em uma mesa acolhedora de cafeteria.",
-      "Texto visual não deve conter palavras nem números.",
-      "Identidade fictícia, brasileira, profissional e convidativa.",
-      `Ideia da campanha: ${headline}`,
-      "Proibido mostrar logo real, endereço, telefone, QR code ou redes sociais.",
-    ].join(" ");
+  const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  if (!prompt) {
+    return jsonResponse({ error: "Informe o prompt visual da imagem." }, 400);
+  }
 
-    // Entrada, saída e dimensão devem ser confirmadas para o modelo escolhido.
-    const modelResult = await env.AI.run(env.IMAGE_MODEL, { prompt });
+  if (prompt.length > 2048) {
+    return jsonResponse({ error: "O prompt visual excede o limite permitido de 2048 caracteres." }, 400);
+  }
 
-    if (modelResult instanceof Uint8Array || modelResult instanceof ArrayBuffer) {
-      const bytes = modelResult instanceof Uint8Array ? modelResult : new Uint8Array(modelResult);
-      return new Response(bytes, {
-        status: 200,
-        headers: { "Content-Type": "image/png", "Cache-Control": "no-store" },
+  if (!context.env?.AI) {
+    return jsonResponse({ error: "O serviço de inteligência artificial não está disponível neste momento." }, 503);
+  }
+
+  if (!context.env.IMAGE_MODEL) {
+    return jsonResponse({ error: "O modelo de imagem não está configurado." }, 503);
+  }
+
+  try {
+    // Formato fornecido para FLUX.1 schnell: prompt e, opcionalmente, steps.
+    const modelResult = await context.env.AI.run(context.env.IMAGE_MODEL, {
+      prompt,
+    });
+
+    if (!modelResult || typeof modelResult.image !== "string" || !modelResult.image.trim()) {
+      console.error("Resposta FLUX sem imagem:", {
+        topLevelKeys: modelResult && typeof modelResult === "object" ? Object.keys(modelResult).slice(0, 20) : [],
       });
+      return jsonResponse({ error: "A imagem não pôde ser processada neste momento." }, 503);
     }
 
-    if (modelResult?.image instanceof Uint8Array) {
-      return new Response(modelResult.image, {
-        status: 200,
-        headers: { "Content-Type": "image/png", "Cache-Control": "no-store" },
-      });
+    const imageBytes = base64ToBytes(modelResult.image);
+    if (!imageBytes || imageBytes.byteLength === 0) {
+      return jsonResponse({ error: "A imagem não pôde ser processada neste momento." }, 503);
     }
 
-    if (typeof ReadableStream !== "undefined" && modelResult instanceof ReadableStream) {
-      return new Response(modelResult, {
-        status: 200,
-        headers: { "Content-Type": "image/png", "Cache-Control": "no-store" },
-      });
+    if (imageBytes[0] !== 0xff || imageBytes[1] !== 0xd8 || imageBytes[2] !== 0xff) {
+      return jsonResponse({ error: "O modelo não devolveu uma imagem JPEG válida. Tente novamente." }, 503);
     }
 
-    return jsonResponse({
-      error: "O modelo foi chamado, mas o formato da resposta não foi reconhecido. Confirme a documentação oficial atual deste modelo.",
-    }, 501);
+    return new Response(imageBytes, {
+      status: 200,
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "no-store",
+      },
+    });
   } catch (error) {
-    return jsonResponse({ error: `Falha ao gerar imagem: ${error.message}` }, 500);
+    console.error("Falha na geração FLUX:", error?.name || "ErroWorkersAI", error);
+    return jsonResponse({
+      error: "Não foi possível gerar a imagem agora. Pode haver indisponibilidade ou cota atingida; aguarde e tente novamente.",
+    }, 503);
   }
 }
 
@@ -57,9 +70,28 @@ export async function onRequest(context) {
   return jsonResponse({ error: "Use o método POST neste endpoint." }, 405);
 }
 
+function base64ToBytes(base64) {
+  try {
+    const normalized = base64.replace(/^data:image\/[a-zA-Z]+;base64,/, "").replace(/\s/g, "");
+    const binary = atob(normalized);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+
+    return bytes;
+  } catch (_error) {
+    return null;
+  }
+}
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json;charset=UTF-8" },
+    headers: {
+      "Content-Type": "application/json;charset=UTF-8",
+      "Cache-Control": "no-store",
+    },
   });
 }

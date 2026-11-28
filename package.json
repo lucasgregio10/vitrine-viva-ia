@@ -6,6 +6,6 @@
     "dev": "wrangler pages dev public --ai AI"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.169.0"
   }
 }

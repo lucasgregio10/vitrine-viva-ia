@@ -9,77 +9,141 @@
 <body>
   <main class="container">
     <header class="hero">
-      <p class="eyebrow">Aula prática de marketing digital</p>
+      <p class="eyebrow">Atividade guiada de marketing digital</p>
       <h1>Vitrine Viva IA</h1>
-      <p>Crie uma campanha didática para o fictício <strong>Café Ipê</strong>.</p>
+      <p class="subtitle">Transforme um briefing em uma campanha pronta para revisar</p>
+      <div class="notice">A IA sugere; você confere os fatos antes de usar</div>
     </header>
 
-    <section class="grid" aria-label="Gerador de campanha">
-      <form id="campaign-form" class="card">
-        <h2>Dados da campanha</h2>
-
-        <label for="audience">Público</label>
-        <input id="audience" name="audience" value="Moradores e trabalhadores do bairro" required>
-
-        <label for="objective">Objetivo</label>
-        <input id="objective" name="objective" value="Divulgar fatias de bolo de fubá" required>
-
-        <label for="tone">Tom da mensagem</label>
-        <select id="tone" name="tone">
-          <option value="acolhedor e simples">Acolhedor e simples</option>
-          <option value="animado e convidativo">Animado e convidativo</option>
-          <option value="objetivo e comercial">Objetivo e comercial</option>
-        </select>
-
-        <div class="offer">
-          <strong>Oferta fictícia</strong>
-          <span>Bolo de fubá — fatia por R$ 12</span>
-          <small>Válido até domingo, enquanto houver disponibilidade.</small>
+    <section class="briefing-layout">
+      <form id="campaign-form" class="card briefing-card">
+        <div class="card-heading">
+          <div>
+            <p class="step">Passo 1</p>
+            <h2>Briefing da campanha</h2>
+          </div>
+          <button id="example-button" type="button" class="example-button">Usar exemplo Café Ipê</button>
         </div>
 
-        <button id="generate-button" type="submit">Gerar campanha</button>
-        <p id="status" class="status" role="status"></p>
+        <div class="form-grid">
+          <label for="nomeNegocio">Nome do negócio
+            <input id="nomeNegocio" name="nomeNegocio" maxlength="100" required>
+          </label>
+
+          <label for="produto">Produto
+            <input id="produto" name="produto" maxlength="150" required>
+          </label>
+
+          <label class="full-width" for="descricao">Descrição
+            <textarea id="descricao" name="descricao" rows="3" maxlength="600" required></textarea>
+          </label>
+
+          <label for="preco">Preço
+            <input id="preco" name="preco" maxlength="100" required>
+          </label>
+
+          <label for="validade">Validade
+            <input id="validade" name="validade" maxlength="200" required>
+          </label>
+
+          <label class="full-width" for="publico">Público
+            <textarea id="publico" name="publico" rows="2" maxlength="300" required></textarea>
+          </label>
+
+          <label for="tom">Tom
+            <select id="tom" name="tom" required>
+              <option value="acolhedor e simples">Acolhedor e simples</option>
+              <option value="animado e convidativo">Animado e convidativo</option>
+              <option value="objetivo e comercial">Objetivo e comercial</option>
+            </select>
+          </label>
+
+          <label for="restricoes">Restrições
+            <input id="restricoes" name="restricoes" maxlength="500" required>
+          </label>
+        </div>
+
+        <button id="generate-text-button" type="submit" class="primary">Gerar textos da campanha</button>
       </form>
 
-      <section class="card">
-        <h2>Textos gerados</h2>
-        <div class="text-field">
-          <label for="headline">Título</label>
-          <textarea id="headline" rows="2" readonly></textarea>
-        </div>
-        <div class="text-field">
-          <label for="caption">Legenda</label>
-          <textarea id="caption" rows="5" readonly></textarea>
-        </div>
-        <button id="copy-button" type="button" class="secondary" disabled>Copiar textos</button>
-      </section>
+      <aside class="card offer-card">
+        <p class="step">Dados confirmados</p>
+        <h2>Oferta fictícia</h2>
+        <div class="offer-name" id="offer-name">Café Ipê</div>
+        <strong id="offer-product">Bolo de laranja</strong>
+        <div class="offer-price" id="offer-price">R$ 12 por fatia</div>
+        <p id="offer-validity">Válido até domingo enquanto houver disponibilidade.</p>
+      </aside>
     </section>
 
-    <section class="grid">
-      <section class="card">
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section class="card results-card" aria-labelledby="results-title">
+      <div class="card-heading">
+        <div>
+          <p class="step">Passo 2</p>
+          <h2 id="results-title">Revisar os textos</h2>
+        </div>
+        <button id="generate-image-button" type="button" class="secondary" disabled>Gerar imagem</button>
+      </div>
+
+      <div class="results-grid">
+        <article class="result-item">
+          <div class="result-heading"><h3>Conceito</h3><button type="button" class="copy-button" data-copy="concept">Copiar</button></div>
+          <p id="concept" class="result-text">O conceito da campanha aparecerá aqui.</p>
+        </article>
+
+        <article class="result-item">
+          <div class="result-heading"><h3>Chamada</h3><button type="button" class="copy-button" data-copy="headline">Copiar</button></div>
+          <p id="headline" class="result-text">A chamada principal aparecerá aqui.</p>
+        </article>
+
+        <article class="result-item">
+          <div class="result-heading"><h3>Legenda social</h3><button type="button" class="copy-button" data-copy="caption">Copiar</button></div>
+          <p id="caption" class="result-text">A legenda aparecerá aqui.</p>
+        </article>
+
+        <article class="result-item">
+          <div class="result-heading"><h3>Texto para story</h3><button type="button" class="copy-button" data-copy="story">Copiar</button></div>
+          <p id="story" class="result-text">O texto curto aparecerá aqui.</p>
+        </article>
+
+        <article class="result-item full-width">
+          <div class="result-heading"><h3>Texto da landing page</h3><button type="button" class="copy-button" data-copy="landingText">Copiar</button></div>
+          <p id="landingText" class="result-text">O resumo da landing page aparecerá aqui.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="preview-layout">
+      <article class="card">
+        <p class="step">Passo 3</p>
         <h2>Imagem da campanha</h2>
         <div class="image-preview">
-          <img id="campaign-image" alt="Prévia da imagem da campanha" hidden>
-          <p id="image-placeholder">A imagem gerada aparecerá aqui.</p>
+          <img id="campaign-image" alt="Imagem gerada para a campanha do Café Ipê" hidden>
+          <p id="image-placeholder">Gere os textos e depois solicite uma imagem.</p>
         </div>
         <button id="download-button" type="button" class="secondary" disabled>Baixar imagem</button>
-      </section>
+      </article>
 
-      <section class="card">
-        <h2>Prévia da landing page</h2>
-        <article class="landing-preview">
-          <p class="mini-brand">Café Ipê</p>
-          <h3 id="landing-headline">Uma fatia de aconchego no seu dia</h3>
-          <p id="landing-caption">Experimente o bolo de fubá em fatias por R$ 12.</p>
-          <div class="landing-offer">
-            <strong>R$ 12</strong>
-            <span>por fatia</span>
-          </div>
-          <small>Oferta fictícia, válida até domingo enquanto houver disponibilidade.</small>
-          <button type="button" class="cta">Ver detalhes da oferta fictícia</button>
-        </article>
-      </section>
+      <article class="card">
+        <p class="step">Prévia do aluno</p>
+        <h2>Landing page</h2>
+        <div class="landing-preview">
+          <p class="mini-brand" id="landing-name">Café Ipê</p>
+          <h3 id="landing-headline">Bolo de laranja em fatias</h3>
+          <p id="landing-caption">Uma fatia feita no local por R$ 12.</p>
+          <div class="landing-offer"><strong id="landing-price">R$ 12</strong><span>por fatia</span></div>
+          <small id="landing-validity">Válido até domingo enquanto houver disponibilidade.</small>
+          <button type="button" class="cta" aria-label="Oferta fictícia, demonstrativa">Ver detalhes da oferta fictícia</button>
+          <p class="demo-label">Somente uma demonstração — nenhum link será aberto.</p>
+        </div>
+      </article>
     </section>
+
+    <footer>
+      Projeto didático. O Café Ipê e a oferta são fictícios. Revise todos os dados antes de usar qualquer conteúdo.
+    </footer>
   </main>
 
   <script src="app.js"></script>
